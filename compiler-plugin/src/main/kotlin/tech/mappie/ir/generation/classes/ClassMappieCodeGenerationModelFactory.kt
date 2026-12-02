@@ -1,5 +1,6 @@
 package tech.mappie.ir.generation.classes
 
+import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.makeNullable
 import org.jetbrains.kotlin.ir.types.typeOrFail
@@ -109,7 +110,7 @@ class ClassMappieCodeGenerationModelFactory {
             .filter { !it.value.validation.isValid || (it.value.request as? ClassMappingRequest)?.mappings?.isEmpty() ?: false }
             .forEach { (_, _) ->
                 context
-                    .at(origin.clazz)
+                    .at(origin.clazz, origin.clazz.file)
                     .report(MAPPIE_NO_IMPLICIT_MAPPING, source.dumpKotlinLike(), target.dumpKotlinLike())
             }
 

@@ -1,8 +1,11 @@
 package tech.mappie.ir.resolving.classes.sources
 
+import tech.mappie.ir.util.dispatchReceiver
+import tech.mappie.ir.util.getter
+import tech.mappie.ir.util.property
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.expressions.IrExpression
-import org.jetbrains.kotlin.ir.expressions.IrPropertyReference
+import org.jetbrains.kotlin.ir.expressions.IrRichPropertyReference
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.makeNotNull
 import org.jetbrains.kotlin.ir.types.typeOrFail
@@ -13,7 +16,7 @@ sealed interface ExplicitClassMappingSource : ClassMappingSource {
 }
 
 data class ExplicitPropertyMappingSource(
-    val reference: IrPropertyReference,
+    val reference: IrRichPropertyReference,
     override val transformation : PropertyMappingTransformation?,
     val forceNonNull: Boolean,
 ) : ExplicitClassMappingSource, TransformableClassMappingSource {

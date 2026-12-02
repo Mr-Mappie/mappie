@@ -1,5 +1,6 @@
 package tech.mappie.ir.resolving.classes
 
+import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.backend.common.compilationException
 import org.jetbrains.kotlin.backend.jvm.ir.upperBound
 import org.jetbrains.kotlin.ir.declarations.*
@@ -134,10 +135,10 @@ class ClassMappingRequestBuilder(private val constructor: IrConstructor) {
                 val names = mappers.map { it.clazz.name }.joinToString()
                 when (source) {
                     is ExplicitClassMappingSource -> context
-                        .at(source.origin, origin.clazz)
+                        .at(source.origin, origin.clazz.file)
                         .report(MAPPIE_MULTIPLE_IMPLICIT_MAPPERS, names)
                     else -> context
-                        .at(firstRealParent(origin.referenceMapFunction()))
+                        .at(firstRealParent(origin.referenceMapFunction()), origin.clazz.file)
                         .report(MAPPIE_MULTIPLE_IMPLICIT_MAPPERS, names)
 
                 }

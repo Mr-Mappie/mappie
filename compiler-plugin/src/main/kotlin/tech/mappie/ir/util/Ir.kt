@@ -12,7 +12,11 @@ import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.parent
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrFunctionExpression
+import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.expressions.IrRichPropertyReference
 import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
+import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
+import org.jetbrains.kotlin.ir.util.dump
 import org.jetbrains.kotlin.ir.expressions.impl.IrFunctionExpressionImpl
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.types.IrType
@@ -73,3 +77,15 @@ fun IrBuilderWithScope.irLambda(
 
 fun firstRealParent(declaration: IrDeclaration): IrDeclaration =
     if (declaration.isFakeOverride) firstRealParent(declaration.parentDeclarationsWithSelf.drop(1).first()) else declaration
+
+/** The referenced property, which a reference carries as its reflection target since Kotlin 2.5. */
+val IrRichPropertyReference.property: IrProperty
+    get() = reflectionTargetSymbol?.owner as? IrProperty
+        ?: error("Property reference ${dump()} does not reference a property.")
+
+val IrRichPropertyReference.getter: IrSimpleFunctionSymbol?
+    get() = property.getter?.symbol
+
+/** The bound receiver of the reference, if it has one. */
+val IrRichPropertyReference.dispatchReceiver: IrExpression?
+    get() = boundValues.singleOrNull()
