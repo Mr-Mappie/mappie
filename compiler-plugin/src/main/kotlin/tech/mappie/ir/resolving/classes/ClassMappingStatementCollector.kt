@@ -1,5 +1,8 @@
 package tech.mappie.ir.resolving.classes
 
+import org.jetbrains.kotlin.ir.expressions.IrFunctionReference
+import org.jetbrains.kotlin.ir.expressions.IrPropertyReference
+import tech.mappie.ir.util.referencedFunction
 import tech.mappie.ir.util.dispatchReceiver
 import tech.mappie.ir.util.getter
 import tech.mappie.ir.util.property
@@ -25,7 +28,7 @@ class ClassMappingStatementCollector
         IDENTIFIER_FROM_PROPERTY, IDENTIFIER_FROM_PROPERTY_NOT_NULL -> {
             val target = expression.arguments[1]!!.accept(TargetNameCollector(), Unit)
             target to ExplicitPropertyMappingSource(
-                expression.arguments[2]!! as IrRichPropertyReference,
+                expression.arguments[2]!!,
                 null,
                 expression.symbol.owner.name == IDENTIFIER_FROM_PROPERTY_NOT_NULL
             )
@@ -51,8 +54,8 @@ class ClassMappingStatementCollector
                     transformation = expression.arguments[1]!!.let {
                         when (it) {
                             is IrFunctionExpression -> PropertyMappingTransformTransformation(it)
-                            is IrRichFunctionReference -> PropertyMappingTransformTransformation(it)
-                            is IrRichPropertyReference -> PropertyReferenceMappingTransformTransformation(it)
+                            is IrRichFunctionReference, is IrFunctionReference -> PropertyMappingTransformTransformation(it)
+                            is IrRichPropertyReference, is IrPropertyReference -> PropertyReferenceMappingTransformTransformation(it)
                             else -> compilationException("Unexpected expression type: ${expression.dumpKotlinLike()}", expression)
                         }
                     }
@@ -127,6 +130,10 @@ private class MapperReferenceCollector : BaseVisitor<PropertyMappingViaMapperTra
 private class TargetNameCollector : BaseVisitor<Name, Unit>() {
 
     override fun visitRichPropertyReference(expression: IrRichPropertyReference, data: Unit): Name {
+        return expression.property.name
+    }
+
+    override fun visitPropertyReference(expression: IrPropertyReference, data: Unit): Name {
         return expression.property.name
     }
 

@@ -1,5 +1,6 @@
 package tech.mappie.ir.reporting
 
+import tech.mappie.ir.util.referencedFunction
 import tech.mappie.ir.util.dispatchReceiver
 import tech.mappie.ir.util.getter
 import tech.mappie.ir.util.property
@@ -448,9 +449,21 @@ private class PrettyPrinter : IrVisitor<KotlinStringBuilder, KotlinStringBuilder
         }
     }
 
-    override fun visitRichFunctionReference(expression: IrRichFunctionReference, data: KotlinStringBuilder): KotlinStringBuilder {
+    override fun visitRichFunctionReference(expression: IrRichFunctionReference, data: KotlinStringBuilder) =
+        functionReference(expression, data)
+
+    override fun visitFunctionReference(expression: IrFunctionReference, data: KotlinStringBuilder) =
+        functionReference(expression, data)
+
+    override fun visitRichPropertyReference(expression: IrRichPropertyReference, data: KotlinStringBuilder) =
+        propertyReference(expression, data)
+
+    override fun visitPropertyReference(expression: IrPropertyReference, data: KotlinStringBuilder) =
+        propertyReference(expression, data)
+
+    private fun functionReference(expression: IrExpression, data: KotlinStringBuilder): KotlinStringBuilder {
         return data.apply {
-            val target = expression.reflectionTargetSymbol!!.owner
+            val target = expression.referencedFunction.owner
             target.parentClassOrNull?.let {
                 string { it.name.pretty() }
             }
@@ -458,7 +471,7 @@ private class PrettyPrinter : IrVisitor<KotlinStringBuilder, KotlinStringBuilder
         }
     }
 
-    override fun visitRichPropertyReference(expression: IrRichPropertyReference, data: KotlinStringBuilder): KotlinStringBuilder {
+    private fun propertyReference(expression: IrExpression, data: KotlinStringBuilder): KotlinStringBuilder {
         return data.apply {
             when {
                 expression.dispatchReceiver != null -> {

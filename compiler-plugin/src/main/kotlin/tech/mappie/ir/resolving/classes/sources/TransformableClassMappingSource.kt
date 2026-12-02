@@ -1,5 +1,6 @@
 package tech.mappie.ir.resolving.classes.sources
 
+import tech.mappie.ir.util.referencedFunction
 import tech.mappie.ir.util.dispatchReceiver
 import tech.mappie.ir.util.getter
 import tech.mappie.ir.util.property
@@ -60,12 +61,12 @@ data class PropertyMappingTransformTransformation private constructor(
     val function: IrExpression,
     override val type: IrType,
 ) : PropertyMappingTransformation {
-    constructor(functionReference: IrRichFunctionReference) : this(functionReference, functionReference.invokeFunction.returnType)
+    constructor(functionReference: IrExpression) : this(functionReference, functionReference.referencedFunction.owner.returnType)
     constructor(functionExpression: IrFunctionExpression) : this(functionExpression, functionExpression.function.returnType)
 }
 
 data class PropertyReferenceMappingTransformTransformation(
-    val property: IrRichPropertyReference,
+    val property: IrExpression,
 ) : PropertyMappingTransformation {
     override val type = property.getter?.owner?.returnType
         ?: compilationException("Could not determine return type of getter", property)

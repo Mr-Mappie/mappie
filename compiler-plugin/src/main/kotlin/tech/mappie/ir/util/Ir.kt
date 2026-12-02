@@ -13,8 +13,12 @@ import org.jetbrains.kotlin.ir.builders.parent
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrFunctionExpression
 import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.expressions.IrFunctionReference
+import org.jetbrains.kotlin.ir.expressions.IrPropertyReference
+import org.jetbrains.kotlin.ir.expressions.IrRichFunctionReference
 import org.jetbrains.kotlin.ir.expressions.IrRichPropertyReference
 import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
+import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.util.dump
 import org.jetbrains.kotlin.ir.expressions.impl.IrFunctionExpressionImpl
@@ -78,14 +82,34 @@ fun IrBuilderWithScope.irLambda(
 fun firstRealParent(declaration: IrDeclaration): IrDeclaration =
     if (declaration.isFakeOverride) firstRealParent(declaration.parentDeclarationsWithSelf.drop(1).first()) else declaration
 
-/** The referenced property, which a reference carries as its reflection target since Kotlin 2.5. */
-val IrRichPropertyReference.property: IrProperty
-    get() = reflectionTargetSymbol?.owner as? IrProperty
-        ?: error("Property reference ${dump()} does not reference a property.")
+/*
+ * Kotlin 2.5 moves callable references to IrRich*Reference, but a compilation that has not lowered them yet
+ * (a Gradle build, for one) still hands plugins the IrPropertyReference / IrFunctionReference of 2.4, so both are read.
+ */
 
-val IrRichPropertyReference.getter: IrSimpleFunctionSymbol?
+/** The property a property reference refers to. */
+val IrExpression.property: IrProperty
+    get() = when (this) {
+        is IrRichPropertyReference -> reflectionTargetSymbol?.owner as? IrProperty
+        is IrPropertyReference -> symbol.owner as? IrProperty
+        else -> null
+    } ?: error("Expression ${dump()} is not a reference to a property.")
+
+val IrExpression.getter: IrSimpleFunctionSymbol?
     get() = property.getter?.symbol
 
-/** The bound receiver of the reference, if it has one. */
-val IrRichPropertyReference.dispatchReceiver: IrExpression?
-    get() = boundValues.singleOrNull()
+/** The bound receiver of a property reference, if it has one. */
+val IrExpression.dispatchReceiver: IrExpression?
+    get() = when (this) {
+        is IrRichPropertyReference -> boundValues.singleOrNull()
+        is IrPropertyReference -> dispatchReceiver
+        else -> error("Expression ${dump()} is not a reference to a property.")
+    }
+
+/** The function a function reference refers to. */
+val IrExpression.referencedFunction: IrFunctionSymbol
+    get() = when (this) {
+        is IrRichFunctionReference -> reflectionTargetSymbol
+        is IrFunctionReference -> symbol
+        else -> null
+    } ?: error("Expression ${dump()} is not a reference to a function.")

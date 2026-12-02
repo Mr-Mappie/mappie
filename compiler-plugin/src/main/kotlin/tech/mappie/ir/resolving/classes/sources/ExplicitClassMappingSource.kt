@@ -16,7 +16,7 @@ sealed interface ExplicitClassMappingSource : ClassMappingSource {
 }
 
 data class ExplicitPropertyMappingSource(
-    val reference: IrRichPropertyReference,
+    val reference: IrExpression,
     override val transformation : PropertyMappingTransformation?,
     val forceNonNull: Boolean,
 ) : ExplicitClassMappingSource, TransformableClassMappingSource {

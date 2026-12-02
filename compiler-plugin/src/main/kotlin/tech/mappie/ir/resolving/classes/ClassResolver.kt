@@ -1,5 +1,6 @@
 package tech.mappie.ir.resolving.classes
 
+import tech.mappie.ir.util.referencedFunction
 import org.jetbrains.kotlin.backend.common.compilationException
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrFunction
@@ -46,7 +47,7 @@ class ClassResolver(
             target.getClass()?.constructors
                 ?: compilationException("Failed to resolve class for target type ${target.dumpKotlinLike()}", origin.clazz)
         } else {
-            sequenceOf(((call.arguments[1] as IrRichFunctionReference).reflectionTargetSymbol as IrConstructorSymbol).owner)
+            sequenceOf((call.arguments[1]!!.referencedFunction as IrConstructorSymbol).owner)
         }
     }
 }
