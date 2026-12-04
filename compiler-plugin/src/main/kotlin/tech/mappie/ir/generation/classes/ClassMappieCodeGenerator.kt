@@ -1,5 +1,8 @@
 package tech.mappie.ir.generation.classes
 
+import tech.mappie.ir.util.dispatchReceiver
+import tech.mappie.ir.util.getter
+import tech.mappie.ir.util.property
 import org.jetbrains.kotlin.backend.common.compilationException
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.ir.builders.*

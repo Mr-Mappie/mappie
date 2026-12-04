@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.ir.types.makeNullable
 import org.jetbrains.kotlin.ir.types.typeOrFail
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.util.dumpKotlinLike
+import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.render
 import tech.mappie.ir.MappieContext
 import tech.mappie.ir.generation.ClassMappieCodeGenerationModel
@@ -38,7 +39,7 @@ class ClassMappieCodeGenerationModelFactory {
     context(context: MappieContext)
     fun reportMissingMappings(origin: InternalMappieDefinition) {
         if (missingMappings.isEmpty()) return
-        val location = context.at(origin.clazz)
+        val location = context.at(origin.clazz, origin.clazz.file)
         val single = missingMappings.singleOrNull()
         if (single != null) {
             location.report(MAPPIE_NO_IMPLICIT_MAPPING, single.first.dumpKotlinLike(), single.second.dumpKotlinLike())
