@@ -31,7 +31,7 @@ abstract class MavenTestBase {
 
     private lateinit var request: InvocationRequest
 
-    protected open val kotlinVersion = "2.4.21"
+    protected open val kotlinVersion = "2.5.0"
 
     @BeforeEach
     fun setup() {

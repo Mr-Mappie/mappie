@@ -1,5 +1,9 @@
 package tech.mappie.ir.reporting
 
+import tech.mappie.ir.util.referencedFunction
+import tech.mappie.ir.util.dispatchReceiver
+import tech.mappie.ir.util.getter
+import tech.mappie.ir.util.property
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibility
 import org.jetbrains.kotlin.ir.IrElement
@@ -445,28 +449,41 @@ private class PrettyPrinter : IrVisitor<KotlinStringBuilder, KotlinStringBuilder
         }
     }
 
-    override fun visitFunctionReference(expression: IrFunctionReference, data: KotlinStringBuilder): KotlinStringBuilder {
+    override fun visitRichFunctionReference(expression: IrRichFunctionReference, data: KotlinStringBuilder) =
+        functionReference(expression, data)
+
+    override fun visitFunctionReference(expression: IrFunctionReference, data: KotlinStringBuilder) =
+        functionReference(expression, data)
+
+    override fun visitRichPropertyReference(expression: IrRichPropertyReference, data: KotlinStringBuilder) =
+        propertyReference(expression, data)
+
+    override fun visitPropertyReference(expression: IrPropertyReference, data: KotlinStringBuilder) =
+        propertyReference(expression, data)
+
+    private fun functionReference(expression: IrExpression, data: KotlinStringBuilder): KotlinStringBuilder {
         return data.apply {
-            expression.symbol.owner.parentClassOrNull?.let {
+            val target = expression.referencedFunction.owner
+            target.parentClassOrNull?.let {
                 string { it.name.pretty() }
             }
-            string { "::${expression.symbol.owner.name.pretty()}" }
+            string { "::${target.name.pretty()}" }
         }
     }
 
-    override fun visitPropertyReference(expression: IrPropertyReference, data: KotlinStringBuilder): KotlinStringBuilder {
+    private fun propertyReference(expression: IrExpression, data: KotlinStringBuilder): KotlinStringBuilder {
         return data.apply {
             when {
                 expression.dispatchReceiver != null -> {
                     element(expression.dispatchReceiver!!)
                 }
                 else -> {
-                    string { expression.symbol.owner.parentAsClass.name.pretty() }
+                    string { expression.property.parentAsClass.name.pretty() }
                 }
             }
 
             string { "::" }
-            string { expression.symbol.owner.name.pretty() }
+            string { expression.property.name.pretty() }
         }
     }
 

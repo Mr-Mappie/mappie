@@ -1,5 +1,6 @@
 package tech.mappie.ir.reporting
 
+import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.util.dumpKotlinLike
@@ -38,9 +39,9 @@ class ReportGenerator {
                 try {
                     file.writeText(generate(clazz))
                 } catch (_: IOException) {
-                    context.at(clazz).report(MAPPIE_FAILED_TO_CREATE_REPORT_FILE)
+                    context.at(clazz, clazz.file).report(MAPPIE_FAILED_TO_CREATE_REPORT_FILE)
                 } catch (_: Exception) {
-                    context.at(clazz).report(MAPPIE_INCOMPREHENSIBLE_REPORT_FILE)
+                    context.at(clazz, clazz.file).report(MAPPIE_INCOMPREHENSIBLE_REPORT_FILE)
                     runCatching { file.writeText(clazz.dumpKotlinLike()) }
                 }
             }

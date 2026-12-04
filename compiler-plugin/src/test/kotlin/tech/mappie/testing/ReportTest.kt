@@ -46,7 +46,7 @@ class ReportTest : MappieTestCase() {
                         }
                     }
 
-                    override fun mapList(inputs: List<Input>) = inputs.map { return emptyList<Output>(); map(it) }
+                    override fun mapList(inputs: List<Input>): List<Output> = inputs.map { return emptyList<Output>(); map(it) }
 
                     companion object {
                         internal const val X = "1"
