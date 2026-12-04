@@ -52,6 +52,10 @@ kotlin {
 publishing {
     publications.withType(MavenPublication::class.java).configureEach {
         artifact(tasks.named("javadocJar"))
+        // jreleaser workaround
+        if (name != "jvm" && name != "kotlinMultiplatform") {
+            artifact(tasks.named("emptyJar"))
+        }
         mappiePom(project = "tech.mappie:mappie-api")
     }
 
