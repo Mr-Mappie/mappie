@@ -26,7 +26,6 @@ kotlin {
         nodejs()
     }
 
-    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
     wasmJs {
         browser()
         nodejs()
@@ -57,6 +56,10 @@ publishing {
     publications.withType(MavenPublication::class.java).configureEach {
         artifactId = artifactId.replace("kotlinx-collections-immutable", "module-kotlinx-collections-immutable")
         artifact(tasks.named("javadocJar"))
+        // jreleaser workaround
+        if (name != "jvm" && name != "kotlinMultiplatform") {
+            artifact(tasks.named("emptyJar"))
+        }
         mappiePom(project = "tech.mappie:module-kotlinx-collections-immutable")
     }
 
