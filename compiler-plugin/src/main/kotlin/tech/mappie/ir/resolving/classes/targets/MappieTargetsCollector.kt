@@ -7,6 +7,7 @@ import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.util.constructedClass
 import tech.mappie.ir.util.arguments
+import tech.mappie.ir.util.isInheritedFromAny
 import tech.mappie.ir.util.substituteTypeVariable
 
 class MappieTargetsCollector(
@@ -24,7 +25,7 @@ class MappieTargetsCollector(
     }
 
     private val setters: Sequence<ClassMappingTarget> = run {
-        target.classOrFail.owner.properties.mapNotNull { property ->
+        target.classOrFail.owner.properties.filterNot { it.isInheritedFromAny() }.mapNotNull { property ->
             property.setter?.let { setter ->
                 property to setter.parameters.first { it.kind == IrParameterKind.Regular }.type.substituted()
             }
