@@ -8,6 +8,7 @@ import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.visitors.IrTransformer
+import org.jetbrains.kotlin.ir.util.defaultType
 import tech.mappie.ir.MappieContext
 import tech.mappie.ir.generation.classes.ClassMappieCodeGenerator
 import tech.mappie.ir.generation.enums.EnumMappieCodeGenerator
@@ -22,6 +23,9 @@ class MappieTransformer(private val context: MappieContext, private val model: C
     override fun visitClassNew(declaration: IrClass): IrStatement = declaration.apply {
         declaration.declarations.filterIsInstance<IrSimpleFunction>().first { it.isMappieMapFunction() }.apply {
             if (model.mappings !is SuperCallEnumMappings) {
+                // The receiver of a fake override is not typed as this class, which Kotlin/Wasm rejects when the body
+                // calls a member of this class on it, such as a conversion function.
+                dispatchReceiverParameter!!.type = declaration.defaultType
                 transform(MappieTransformer(context, model), null)
                 isFakeOverride = false
             }
