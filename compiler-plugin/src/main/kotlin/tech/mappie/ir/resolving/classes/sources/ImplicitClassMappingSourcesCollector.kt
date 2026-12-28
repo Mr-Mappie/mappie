@@ -9,6 +9,7 @@ import tech.mappie.ir.util.BaseVisitor
 import org.jetbrains.kotlin.ir.util.properties
 import org.jetbrains.kotlin.name.Name
 import tech.mappie.ir.MappieContext
+import tech.mappie.ir.util.isInheritedFromAny
 import tech.mappie.ir.util.isSubclassOf
 import tech.mappie.util.merge
 import tech.mappie.ir.util.substituteTypeVariable
@@ -18,7 +19,7 @@ class ImplicitClassMappingSourcesCollector(private val context: MappieContext)
     : BaseVisitor<Map<Name, ImplicitClassMappingSource>, Pair<Name, IrType>>() {
 
     override fun visitClass(declaration: IrClass, data: Pair<Name, IrType>): Map<Name, ImplicitClassMappingSource> {
-        val properties = declaration.properties.map { it.accept(data) }.merge()
+        val properties = declaration.properties.filterNot { it.isInheritedFromAny() }.map { it.accept(data) }.merge()
         val methods = declaration.declarations.filterIsInstance<IrSimpleFunction>().map { it.accept(data) }.merge()
         return properties + methods
     }

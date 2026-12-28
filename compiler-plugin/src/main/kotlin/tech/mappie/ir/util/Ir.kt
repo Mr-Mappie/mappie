@@ -27,11 +27,15 @@ import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.types.getClass
 import org.jetbrains.kotlin.ir.util.SYNTHETIC_OFFSET
+import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.erasedUpperBound
 import org.jetbrains.kotlin.ir.util.isFakeOverride
 import org.jetbrains.kotlin.ir.util.isNullable
+import org.jetbrains.kotlin.ir.util.parentClassOrNull
 import org.jetbrains.kotlin.ir.util.parentDeclarationsWithSelf
+import org.jetbrains.kotlin.ir.util.resolveFakeOverride
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
 import tech.mappie.util.*
 
 fun IrClass.isSubclassOf(clazz: IrClassSymbol) =
@@ -39,6 +43,13 @@ fun IrClass.isSubclassOf(clazz: IrClassSymbol) =
 
 fun IrClass.allSuperTypes(): List<IrType> =
     superTypes + superTypes.flatMap { it.erasedUpperBound.allSuperTypes() }
+
+/*
+ * Any has no public properties, but on Wasm it has non-public ones, such as _hashCode, which classes read from
+ * another module's klib inherit. Mapping them compiles, but fails to link.
+ */
+fun IrProperty.isInheritedFromAny(): Boolean =
+    (if (isFakeOverride) resolveFakeOverride() else this)?.parentClassOrNull?.classId == StandardClassIds.Any
 
 fun IrSimpleFunction.isMappieMapFunction() =
     name == IDENTIFIER_MAP && overriddenSymbols.isNotEmpty()
