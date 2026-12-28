@@ -2,6 +2,11 @@
 title: "Changelog"
 layout: "layouts/changelog.html"
 changelog:
+  - date: "tbd"
+    title: "v2.5.0-2.6.0"
+    items:
+      - "[#471](https://github.com/Mr-Mappie/mappie/issues/471) Fixed compilation issue with Wasm."
+      - "[#469](https://github.com/Mr-Mappie/mappie/issues/469) Fixed compilation issue with Wasm."
   - date: "2026-12-04"
     title: "v2.5.0-2.5.0"
     items:
